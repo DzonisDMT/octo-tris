@@ -221,7 +221,18 @@ const COL=['#e8601c','#f58a3c','#c93f2a','#ffb36b','#7a2e5a','#2b5a8a','#f0d36a'
 const SH=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
 let bd,p,nxt,score=0,lines,level,state='title',acc=0,last=0,bag=[],best=0,goldenBrickUsed=false;
 function safeInt(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0}
-function addScore(v){score=safeInt(safeInt(score)+safeInt(v))}
+function progressScore(){return Math.max(safeInt(best),safeInt(score))}
+function rememberBest(){
+  const live=progressScore();
+  if(live<=best)return;
+  const prev=best;
+  best=live;
+  try{localStorage.setItem('octo-best',String(best))}catch(e){}
+  const gained=SKINS.filter(s=>s.unlock>prev&&s.unlock<=best).sort((a,b)=>a.unlock-b.unlock);
+  if(gained.length)showToast('Skin unlocked: '+gained.map(s=>s.name).join(', '),'Open SKIN to equip');
+  if(skinOpen)renderSkinSheet();
+}
+function addScore(v){score=safeInt(safeInt(score)+safeInt(v));rememberBest()}
 function linePoints(n,lv){const k=safeInt(n),m=safeInt(lv)||1,t=[0,100,300,500,800];return (k<t.length?t[k]:800+(k-4)*300)*m}
 const powerups={};let slowUntil=0,pendingSpecials=[];
 let nickname='Player',gamesPlayed=0,leaderPeriod='daily',lastScoreSubmitted=0,octavioId=null,previewId='';
@@ -390,10 +401,7 @@ function end(){
   if(mirrorActive)finishMirrorRoom();
   state='over';sfx('over');
   score=safeInt(score);
-  const prevBest=best;
-  if(score>best){best=score;try{localStorage.setItem('octo-best',best)}catch(e){}}
-  const gained=SKINS.filter(s=>s.unlock>prevBest&&s.unlock<=best);
-  if(gained.length)showToast('New skin unlocked: '+gained[gained.length-1].name,'Open SKIN to equip it');
+  rememberBest();
   const snapshot={score,lines:safeInt(lines),level:safeInt(level)||1,name:nickname,id:octavioId};
   show(overHtml(snapshot.score,'SAVING SCORE...'));
   saveFinishedGame(snapshot);
@@ -763,7 +771,7 @@ function showToast(title,sub){
 }
 function applySkin(id,opts={}){
   let skin=skinById(id);
-  if(!isUnlocked(skin,best))skin=SKINS[0];
+  if(!isUnlocked(skin,progressScore()))skin=SKINS[0];
   skinId=skin.id;skinFocus=skin.id;
   document.body.dataset.skin=skin.id;
   document.body.dataset.shape=skin.shape;
@@ -796,15 +804,16 @@ function applySkin(id,opts={}){
   fitShell();
 }
 function renderSkinProgress(){
-  const next=nextUnlock(best);
-  const pct=next?Math.max(4,Math.min(100,Math.round((best/next.unlock)*100))):100;
+  const live=progressScore();
+  const next=nextUnlock(live);
+  const pct=next?Math.max(4,Math.min(100,Math.round((live/next.unlock)*100))):100;
   $('skinProgress').innerHTML=next
-    ?'SCORE <b>'+best.toLocaleString()+'</b> · next: '+escapeHtml(next.name)+' · '+next.unlock.toLocaleString()+'<div class="bar"><span style="width:'+pct+'%"></span></div>'
-    :'SCORE <b>'+best.toLocaleString()+'</b> · all skins unlocked<div class="bar"><span style="width:100%"></span></div>';
+    ?'SCORE <b>'+live.toLocaleString()+'</b> · next: '+escapeHtml(next.name)+' · '+next.unlock.toLocaleString()+'<div class="bar"><span style="width:'+pct+'%"></span></div>'
+    :'SCORE <b>'+live.toLocaleString()+'</b> · all skins unlocked<div class="bar"><span style="width:100%"></span></div>';
 }
 function renderSkinDetail(){
   const skin=skinById(skinFocus);
-  const locked=!isUnlocked(skin,best);
+  const locked=!isUnlocked(skin,progressScore());
   const equipped=skin.id===skinId;
   $('skinDetail').innerHTML='<div><b>'+escapeHtml(skin.name)+'</b><p>'+escapeHtml(skin.rarity)+(skin.unlock?' · score '+skin.unlock.toLocaleString():' · starter')+'<br>'+escapeHtml(skin.blurb)+'</p></div><button id="skinEquip" type="button"'+(locked||equipped?' disabled':'')+'>'+(locked?'LOCKED':equipped?'EQUIPPED':'EQUIP')+'</button>';
   const equip=$('skinEquip');
@@ -815,13 +824,13 @@ function renderSkinDetail(){
 function renderSkinSheet(){
   const focusId=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.skinId;
   const list=SKINS.filter(s=>{
-    const open=isUnlocked(s,best);
+    const open=isUnlocked(s,progressScore());
     if(skinTab==='open')return open;
     if(skinTab==='lock')return !open;
     return true;
   });
   $('skinStrip').innerHTML=list.map(s=>{
-    const locked=!isUnlocked(s,best);
+    const locked=!isUnlocked(s,progressScore());
     const colors=Object.values(s.pieces).slice(0,5);
     const bricks=colors.map((p,i)=>'<i style="background:'+p.body+';left:'+(6+i*14)+'px"></i>').join('');
     return '<button type="button" class="skinCard" data-skin-id="'+s.id+'" data-locked="'+(locked?'true':'false')+'" aria-pressed="'+(s.id===skinId?'true':'false')+'"><span class="mini" style="background:'+s.shell.body+'"><span style="position:absolute;left:10px;right:10px;top:8px;height:36px;background:'+s.lcd+';border:2px solid '+s.shell.bezel+'">'+bricks+'</span></span><span class="cardName">'+escapeHtml(s.name)+'</span><span class="cardMeta">'+escapeHtml(s.rarity)+'</span>'+(locked?'<span class="lock">Reach '+s.unlock.toLocaleString()+'</span>':'')+'</button>';
@@ -830,7 +839,7 @@ function renderSkinSheet(){
     btn.addEventListener('click',()=>{
       skinFocus=btn.dataset.skinId;
       const skin=skinById(skinFocus);
-      if(isUnlocked(skin,best))applySkin(skin.id,{toast:true});
+      if(isUnlocked(skin,progressScore()))applySkin(skin.id,{toast:true});
       else{renderSkinDetail();renderSkinSheet()}
     });
   });
@@ -848,6 +857,7 @@ function setSkinTab(tab){
 let skinReturn=null;
 function openSkins(){
   skinOpen=true;
+  rememberBest();
   skinFocus=skinId;
   if(state==='play'){state='pause';skinPaused=true}else skinPaused=false;
   $('skinModal').hidden=false;
@@ -875,7 +885,7 @@ function showFixture(){
   ov.classList.add('hide');
   hud();
 }
-window.__octo={skins:SKINS,applySkin,id:()=>skinId,best:()=>best,fxCount:()=>fx.length,splatRow:j=>{fx.length=0;splat(j)},showFixture,openSkins,closeSkins,mirror(){startMirrorRoom()}};
+window.__octo={skins:SKINS,applySkin,id:()=>skinId,best:()=>best,progress:progressScore,addScore,finish(){end()},fxCount:()=>fx.length,splatRow:j=>{fx.length=0;splat(j)},showFixture,openSkins,closeSkins,mirror(){startMirrorRoom()}};
 function fitShell(){
   const gb=document.querySelector('.gb');
   gb.style.transform='none';

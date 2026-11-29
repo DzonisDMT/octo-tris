@@ -118,6 +118,66 @@ test('screen theme, ghost and mirror stay distinct', async ({ page }) => {
 
 });
 
+test('a score past 500 unlocks Color Lime before game over', async ({ page }) => {
+  await boot(page, 0);
+  await page.getByRole('button', { name: 'PLAY GAME' }).click();
+  await expect(page.locator('#ov')).toHaveClass(/hide/);
+  await page.evaluate(() => window.__octo.addScore(500));
+  await expect(page.locator('#ov')).toHaveClass(/hide/);
+  await expect(page.locator('#skinToast')).toContainText('Skin unlocked: Color Lime');
+  await page.getByRole('button', { name: 'Choose skin' }).click();
+  await expect(page.locator('#skinProgress')).toContainText('500');
+  await expect(page.locator('.skinCard[data-skin-id="color-lime"]')).toHaveAttribute('data-locked', 'false');
+  await expect(page.locator('.skinCard[data-skin-id="blackout-sp"]')).toHaveAttribute('data-locked', 'true');
+  await page.reload();
+  await page.getByRole('button', { name: 'Choose skin' }).click();
+  await expect(page.locator('.skinCard[data-skin-id="color-lime"]')).toHaveAttribute('data-locked', 'false');
+  await expect(page.locator('#skinProgress')).toContainText('500');
+});
+
+test('a saved best unlocks skins before the current game', async ({ page }) => {
+  await boot(page, 10000);
+  await page.getByRole('button', { name: 'Choose skin' }).click();
+  await expect(page.locator('#skinProgress')).toContainText('10,000');
+  await expect(page.locator('.skinCard[data-skin-id="color-lime"]')).toHaveAttribute('data-locked', 'false');
+  await expect(page.locator('.skinCard[data-skin-id="blackout-sp"]')).toHaveAttribute('data-locked', 'false');
+  await expect(page.locator('.skinCard[data-skin-id="brick-builder"]')).toHaveAttribute('data-locked', 'true');
+});
+
+test('game over posts the score to the leaderboard', async ({ page }) => {
+  let posted = null;
+  await page.route('**/api/**', async route => {
+    const url = route.request().url();
+    if (url.includes('/api/player')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ nickname: 'Tester', octavioId: 'OCTO-ABCDE-1234-5678' })
+      });
+      return;
+    }
+    if (url.includes('/api/score') && route.request().method() === 'POST') {
+      posted = route.request().postDataJSON();
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, score: posted.score })
+      });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+  await boot(page, 0);
+  await page.getByRole('button', { name: 'PLAY GAME' }).click();
+  await expect(page.locator('#ov')).toHaveClass(/hide/);
+  await page.evaluate(() => {
+    window.__octo.addScore(640);
+    window.__octo.finish();
+  });
+  await expect(page.locator('#ov')).toContainText('SCORE SENT TO THE GLOBAL BOARD');
+  expect(posted).toMatchObject({ score: 640, lines: 0, level: 1, octavioId: 'OCTO-ABCDE-1234-5678' });
+});
+
 test('axe contrast and names on the board and the picker', async ({ page }) => {
   await boot(page, 100000);
   await page.getByRole('button', { name: 'PLAY GAME' }).click();
