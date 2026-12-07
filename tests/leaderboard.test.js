@@ -145,7 +145,7 @@ test('the game page no longer calls the dead Supabase host', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.equal(html.includes('supabase.co'), false);
   assert.equal(html.includes('sb_publishable'), false);
-  assert.equal(html.includes('v0.6.3'), true);
+  assert.equal(html.includes('v0.7.0'), true);
   assert.equal(html.includes('Week resets Monday 00:00 UTC'), true);
   assert.equal(html.includes("msg==='Load failed'"), true);
   assert.equal(html.includes('/api/score'), true);
