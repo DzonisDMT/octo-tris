@@ -9,7 +9,7 @@
 html,body{height:100%;margin:0}
 body{background-color:var(--page-bg);display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P','Courier New',monospace;overflow:hidden;transition:background-color .4s ease;color-scheme:dark}
 button,a,.skinCard{touch-action:manipulation}
-button:focus-visible,.skinCard:focus-visible,.skinTabs button:focus-visible{outline:3px solid #1A120C;outline-offset:2px;box-shadow:0 0 0 6px #FFE14A}
+button:focus-visible,.skinCard:focus-visible{outline:3px solid #1A120C;outline-offset:2px;box-shadow:0 0 0 6px #FFE14A}
 .gb{position:relative;z-index:1;width:min(calc(100vw - 16px),380px);background-color:var(--body);border-radius:18px 18px 56px 18px;padding:12px 14px 22px;box-shadow:0 6px 0 var(--shadow)}
 .gb>.top,.gb>.hinge,.gb>.bezel,.gb>.wordmark,.gb>.hint{position:relative;z-index:1}
 .hint p{margin:6px 0}
@@ -108,27 +108,20 @@ body[data-skin="octo-boy"] #seaLife{display:block}
 .skinHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .skinPanel h2{font-size:14px;margin:0;color:#EFE9D6}
 .skinClose{font:8px 'Press Start 2P',monospace;background:#3A3428;color:#EFE9D6;border:0;border-radius:6px;padding:10px;min-height:44px}
-.skinTabs{display:flex;gap:6px;margin:0 0 8px}
-.skinTabs button{flex:1;font:8px 'Press Start 2P',monospace;background:#2A241C;color:#EFE9D6;border:0;border-radius:6px;padding:12px 4px;min-height:44px}
-.skinTabs button[aria-selected="true"]{background:#EE7A1C;color:#1A120C}
 .skinStrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 12px;touch-action:pan-x}
 .skinCard{flex:0 0 124px;scroll-snap-align:center;background:#241E16;color:#EFE9D6;border:3px solid #3A3428;border-radius:10px;padding:8px;font:7px 'Press Start 2P',monospace;text-align:center;line-height:1.45}
 .skinCard[aria-pressed="true"]{border-color:#EE7A1C}
 .skinCard .mini{display:block;height:64px;border-radius:8px;margin-bottom:8px;position:relative;overflow:hidden}
 .skinCard .mini i{position:absolute;width:8px;height:8px;bottom:6px}
-.cardName,.cardMeta,.lock{display:block}
+.cardName,.cardMeta{display:block}
 .cardName{min-height:22px}
-.cardMeta,.lock{color:#F0D36A;margin-top:4px}
+.cardMeta{color:#F0D36A;margin-top:4px}
 .side b{position:relative;white-space:nowrap}
-.skinCard .lock{display:block;color:#F0D36A;margin-top:4px}
 .skinDetail{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#241E16;border-radius:8px;padding:10px;min-height:64px}
 .skinDetail b{display:block;font-size:10px;margin-bottom:6px}
 .skinDetail p{margin:0;font-family:'VT323','Courier New',monospace;font-size:16px;line-height:1.1;color:#EFE9D6}
 #skinEquip{font:8px 'Press Start 2P',monospace;background:#7CB85A;color:#1A120C;border:0;border-radius:8px;padding:12px;min-height:44px;min-width:108px}
-#skinEquip:disabled{background:#3A3428;color:#EFE9D6}
-.skinProgress{margin-top:10px;font-size:8px;line-height:1.6}
-.skinProgress .bar{height:8px;background:#2A241C;border-radius:4px;overflow:hidden;margin-top:6px}
-.skinProgress .bar span{display:block;height:100%;background:#EE7A1C}
+#skinEquip:disabled{background:#7CB85A;color:#1A120C}
 #lbModal{display:none;position:fixed;z-index:20;inset:0;background:rgba(0,0,0,.82);align-items:center;justify-content:center;padding:14px;font-family:'Press Start 2P','Courier New',monospace}
 #lbModal.open{display:flex}
 .lbPanel{width:min(100%,390px);max-height:88dvh;overflow:auto;background:#cbc4ab;color:#1d3a1d;border:5px solid #7a7460;border-radius:14px;padding:14px;box-shadow:0 8px 0 #655e4b}
@@ -195,14 +188,8 @@ body[data-skin="octo-boy"] #seaLife{display:block}
 <div id="skinModal" role="dialog" aria-modal="true" aria-labelledby="skinTitle" hidden>
   <div class="skinPanel">
     <div class="skinHead"><h2 id="skinTitle">SKINS</h2><button id="skinClose" class="skinClose" type="button">CLOSE</button></div>
-    <div class="skinTabs" role="tablist" aria-label="Skin filters">
-      <button id="skinTabAll" type="button" role="tab" aria-selected="true">All</button>
-      <button id="skinTabOpen" type="button" role="tab" aria-selected="false">Unlocked</button>
-      <button id="skinTabLock" type="button" role="tab" aria-selected="false">Locked</button>
-    </div>
     <div id="skinStrip" class="skinStrip" tabindex="0" aria-label="Skin choices"></div>
     <div id="skinDetail" class="skinDetail"></div>
-    <div id="skinProgress" class="skinProgress"></div>
   </div>
 </div>
 <div id="lbModal"><div class="lbPanel"><button class="lbClose" id="lbClose">CLOSE</button><h2>OCTO-TRIS LEADERBOARD</h2>
@@ -212,7 +199,7 @@ body[data-skin="octo-boy"] #seaLife{display:block}
 <div class="lbActions"><button id="shareScore">SHARE SCORE ON X</button></div>
 </div></div>
 <script type="module">
-import { SKINS, skinById, isUnlocked, nextUnlock, sevenSeg, paintBrick, paintGold, paintGhost, paintScanlines, createThemeBackground, lineClearFx } from './skins.js';
+import { SKINS, skinById, sevenSeg, paintBrick, paintGold, paintGhost, paintScanlines, createThemeBackground, lineClearFx } from './skins.js';
 const W=10,H=20,C=20;
 const $=id=>document.getElementById(id);
 const cv=$('b'),x=cv.getContext('2d'),nx=$('n').getContext('2d'),ov=$('ov');
@@ -221,18 +208,7 @@ const COL=['#e8601c','#f58a3c','#c93f2a','#ffb36b','#7a2e5a','#2b5a8a','#f0d36a'
 const SH=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
 let bd,p,nxt,score=0,lines,level,state='title',acc=0,last=0,bag=[],best=0,goldenBrickUsed=false;
 function safeInt(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0}
-function progressScore(){return Math.max(safeInt(best),safeInt(score))}
-function rememberBest(){
-  const live=progressScore();
-  if(live<=best)return;
-  const prev=best;
-  best=live;
-  try{localStorage.setItem('octo-best',String(best))}catch(e){}
-  const gained=SKINS.filter(s=>s.unlock>prev&&s.unlock<=best).sort((a,b)=>a.unlock-b.unlock);
-  if(gained.length)showToast('Skin unlocked: '+gained.map(s=>s.name).join(', '),'Open SKIN to equip');
-  if(skinOpen)renderSkinSheet();
-}
-function addScore(v){score=safeInt(safeInt(score)+safeInt(v));rememberBest()}
+function addScore(v){score=safeInt(safeInt(score)+safeInt(v))}
 function linePoints(n,lv){const k=safeInt(n),m=safeInt(lv)||1,t=[0,100,300,500,800];return (k<t.length?t[k]:800+(k-4)*300)*m}
 const powerups={};let slowUntil=0,pendingSpecials=[];
 let nickname='Player',gamesPlayed=0,leaderPeriod='daily',lastScoreSubmitted=0,octavioId=null,previewId='';
@@ -310,6 +286,7 @@ function mascot(){
   const w=$('mw');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');
 }
 try{best=+localStorage.getItem('octo-best')||0}catch(e){}
+try{['octo-unlocks','octo-skin-unlocks','octo-unlocked-skins'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 const each=(m,f)=>m.forEach((row,r)=>row.forEach((v,c)=>v&&f(r,c,v)));
 function rnd(){
   if(!bag.length)bag=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);
@@ -401,7 +378,7 @@ function end(){
   if(mirrorActive)finishMirrorRoom();
   state='over';sfx('over');
   score=safeInt(score);
-  rememberBest();
+  if(score>best){best=score;try{localStorage.setItem('octo-best',String(best))}catch(e){}}
   const snapshot={score,lines:safeInt(lines),level:safeInt(level)||1,name:nickname,id:octavioId};
   show(overHtml(snapshot.score,'SAVING SCORE...'));
   saveFinishedGame(snapshot);
@@ -443,7 +420,7 @@ function act(k){
   if(mirrorActive){({L:()=>move(1),R:()=>move(-1),D:()=>moveVertical(-1),U:()=>moveVertical(1),A:()=>turn(true),Z:()=>turn()})[k]?.();return}
   ({L:()=>move(-1),R:()=>move(1),D:()=>down(true),A:()=>turn(),Z:()=>turn(true),U:drop})[k]();
 }
-let skinId='classic-grey',skinOpen=false,skinPaused=false,skinTab='all',skinFocus='classic-grey',bgCanvas=null,bgKey='';
+let skinId='classic-grey',skinOpen=false,skinPaused=false,skinFocus='classic-grey',bgCanvas=null,bgKey='';
 function currentSkin(){return skinById(skinId)}
 function cell(g,px,py,c,e){
   if(mirrorActive){g.save();g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=4;g.beginPath();g.roundRect?g.roundRect(px+1,py+1,C-2,C-2,3):g.rect(px+1,py+1,C-2,C-2);g.fill();g.shadowBlur=0;g.fillStyle='#111';if(e){dot(g,px+6,py+11,3,'#111');dot(g,px+14,py+11,3,'#111')}g.restore();return}
@@ -770,8 +747,7 @@ function showToast(title,sub){
   toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
 }
 function applySkin(id,opts={}){
-  let skin=skinById(id);
-  if(!isUnlocked(skin,progressScore()))skin=SKINS[0];
+  const skin=skinById(id);
   skinId=skin.id;skinFocus=skin.id;
   document.body.dataset.skin=skin.id;
   document.body.dataset.shape=skin.shape;
@@ -799,69 +775,38 @@ function applySkin(id,opts={}){
   bgKey='';
   try{localStorage.setItem('octo-skin',skin.id)}catch(e){}
   hud();
-  if(opts.toast)showToast('Skin equipped: '+skin.name,skin.rarity+' · unlocked at '+skin.unlock.toLocaleString());
+  if(opts.toast)showToast('Skin equipped: '+skin.name,skin.rarity);
   if(skinOpen)renderSkinSheet();
   fitShell();
 }
-function renderSkinProgress(){
-  const live=progressScore();
-  const next=nextUnlock(live);
-  const pct=next?Math.max(4,Math.min(100,Math.round((live/next.unlock)*100))):100;
-  $('skinProgress').innerHTML=next
-    ?'SCORE <b>'+live.toLocaleString()+'</b> · next: '+escapeHtml(next.name)+' · '+next.unlock.toLocaleString()+'<div class="bar"><span style="width:'+pct+'%"></span></div>'
-    :'SCORE <b>'+live.toLocaleString()+'</b> · all skins unlocked<div class="bar"><span style="width:100%"></span></div>';
-}
 function renderSkinDetail(){
   const skin=skinById(skinFocus);
-  const locked=!isUnlocked(skin,progressScore());
   const equipped=skin.id===skinId;
-  $('skinDetail').innerHTML='<div><b>'+escapeHtml(skin.name)+'</b><p>'+escapeHtml(skin.rarity)+(skin.unlock?' · score '+skin.unlock.toLocaleString():' · starter')+'<br>'+escapeHtml(skin.blurb)+'</p></div><button id="skinEquip" type="button"'+(locked||equipped?' disabled':'')+'>'+(locked?'LOCKED':equipped?'EQUIPPED':'EQUIP')+'</button>';
+  $('skinDetail').innerHTML='<div><b>'+escapeHtml(skin.name)+'</b><p>'+escapeHtml(skin.rarity)+'<br>'+escapeHtml(skin.blurb)+'</p></div><button id="skinEquip" type="button"'+(equipped?' disabled':'')+'>'+(equipped?'EQUIPPED':'EQUIP')+'</button>';
   const equip=$('skinEquip');
   if(equipped)equip.setAttribute('aria-label','Equipped');
-  else if(locked)equip.setAttribute('aria-label','Locked');
   else{equip.setAttribute('aria-label','Equip skin');equip.addEventListener('click',()=>applySkin(skin.id,{toast:true}))}
 }
 function renderSkinSheet(){
   const focusId=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.skinId;
-  const list=SKINS.filter(s=>{
-    const open=isUnlocked(s,progressScore());
-    if(skinTab==='open')return open;
-    if(skinTab==='lock')return !open;
-    return true;
-  });
-  $('skinStrip').innerHTML=list.map(s=>{
-    const locked=!isUnlocked(s,progressScore());
+  $('skinStrip').innerHTML=SKINS.map(s=>{
     const colors=Object.values(s.pieces).slice(0,5);
     const bricks=colors.map((p,i)=>'<i style="background:'+p.body+';left:'+(6+i*14)+'px"></i>').join('');
-    return '<button type="button" class="skinCard" data-skin-id="'+s.id+'" data-locked="'+(locked?'true':'false')+'" aria-pressed="'+(s.id===skinId?'true':'false')+'"><span class="mini" style="background:'+s.shell.body+'"><span style="position:absolute;left:10px;right:10px;top:8px;height:36px;background:'+s.lcd+';border:2px solid '+s.shell.bezel+'">'+bricks+'</span></span><span class="cardName">'+escapeHtml(s.name)+'</span><span class="cardMeta">'+escapeHtml(s.rarity)+'</span>'+(locked?'<span class="lock">Reach '+s.unlock.toLocaleString()+'</span>':'')+'</button>';
-  }).join('')||'<p>None in this tab.</p>';
+    return '<button type="button" class="skinCard" data-skin-id="'+s.id+'" aria-pressed="'+(s.id===skinId?'true':'false')+'"><span class="mini" style="background:'+s.shell.body+'"><span style="position:absolute;left:10px;right:10px;top:8px;height:36px;background:'+s.lcd+';border:2px solid '+s.shell.bezel+'">'+bricks+'</span></span><span class="cardName">'+escapeHtml(s.name)+'</span><span class="cardMeta">'+escapeHtml(s.rarity)+'</span></button>';
+  }).join('');
   $('skinStrip').querySelectorAll('.skinCard').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      skinFocus=btn.dataset.skinId;
-      const skin=skinById(skinFocus);
-      if(isUnlocked(skin,progressScore()))applySkin(skin.id,{toast:true});
-      else{renderSkinDetail();renderSkinSheet()}
-    });
+    btn.addEventListener('click',()=>applySkin(btn.dataset.skinId,{toast:true}));
   });
   renderSkinDetail();
-  renderSkinProgress();
   if(focusId){const again=$('skinStrip').querySelector('[data-skin-id="'+focusId+'"]');if(again)again.focus()}
-}
-function setSkinTab(tab){
-  skinTab=tab;
-  $('skinTabAll').setAttribute('aria-selected',String(tab==='all'));
-  $('skinTabOpen').setAttribute('aria-selected',String(tab==='open'));
-  $('skinTabLock').setAttribute('aria-selected',String(tab==='lock'));
-  renderSkinSheet();
 }
 let skinReturn=null;
 function openSkins(){
   skinOpen=true;
-  rememberBest();
   skinFocus=skinId;
   if(state==='play'){state='pause';skinPaused=true}else skinPaused=false;
   $('skinModal').hidden=false;
-  setSkinTab(skinTab);
+  renderSkinSheet();
   skinReturn=document.activeElement;
   $('skinClose').focus();
 }
@@ -885,7 +830,7 @@ function showFixture(){
   ov.classList.add('hide');
   hud();
 }
-window.__octo={skins:SKINS,applySkin,id:()=>skinId,best:()=>best,progress:progressScore,addScore,finish(){end()},fxCount:()=>fx.length,splatRow:j=>{fx.length=0;splat(j)},showFixture,openSkins,closeSkins,mirror(){startMirrorRoom()}};
+window.__octo={skins:SKINS,applySkin,id:()=>skinId,best:()=>best,addScore,finish(){end()},fxCount:()=>fx.length,splatRow:j=>{fx.length=0;splat(j)},showFixture,openSkins,closeSkins,mirror(){startMirrorRoom()}};
 function fitShell(){
   const gb=document.querySelector('.gb');
   gb.style.transform='none';
@@ -902,9 +847,6 @@ applySkin(savedSkin);
 fitShell();
 $('bSkin').addEventListener('click',openSkins);
 $('skinClose').addEventListener('click',closeSkins);
-$('skinTabAll').addEventListener('click',()=>setSkinTab('all'));
-$('skinTabOpen').addEventListener('click',()=>setSkinTab('open'));
-$('skinTabLock').addEventListener('click',()=>setSkinTab('lock'));
 
 mascot();showStartScreen();
 requestAnimationFrame(loop);

@@ -47,33 +47,31 @@ test('switches every unlocked skin and keeps the choice', async ({ page }) => {
   await expect(page.locator('#wordmark')).toHaveText('OCTO BOY');
 });
 
-test('locks follow the best score', async ({ page }) => {
+test('every skin can be picked with no score', async ({ page }) => {
   await boot(page, 0);
-  await page.getByRole('button', { name: 'Choose skin' }).click();
-  const lime = page.locator('.skinCard[data-skin-id="color-lime"]');
-  await expect(lime).toHaveAttribute('data-locked', 'true');
-  await expect(lime).toContainText('500');
-  await expect(page.locator('.skinCard[data-skin-id="blackout-sp"]')).toContainText('10,000');
-  await expect(page.locator('.skinCard[data-skin-id="brick-builder"]')).toContainText('25,000');
-  await expect(page.locator('.skinCard[data-skin-id="clear-purple"]')).toContainText('50,000');
-  await expect(page.locator('.skinCard[data-skin-id="octo-boy"]')).toContainText('5,000');
-
-  await lime.click();
-  await expect(page.locator('body')).toHaveAttribute('data-skin', 'classic-grey');
-  await expect(page.locator('#skinEquip')).toHaveText('LOCKED');
-
-  await page.getByRole('tab', { name: 'Locked', exact: true }).click();
-  await expect(page.locator('.skinCard')).toHaveCount(9);
-  await page.getByRole('tab', { name: 'Unlocked', exact: true }).click();
-  await expect(page.locator('.skinCard')).toHaveCount(1);
-  await page.keyboard.press('Escape');
-
-  await page.evaluate(() => localStorage.setItem('octo-best', '500'));
+  await page.evaluate(() => {
+    localStorage.setItem('octo-unlocks', 'locked');
+    localStorage.setItem('octo-skin-unlocks', 'classic-grey');
+    localStorage.setItem('octo-unlocked-skins', '[]');
+  });
   await page.reload();
   await page.getByRole('button', { name: 'Choose skin' }).click();
-  await page.locator('.skinCard[data-skin-id="color-lime"]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-skin', 'color-lime');
-  await expect(page.locator('#skinToast')).toContainText('Skin equipped: Color Lime');
+  await expect(page.locator('.skinCard')).toHaveCount(10);
+  await expect(page.locator('#skinModal')).not.toContainText(/locked|unlock|reach \d/i);
+  for (const id of SKINS) {
+    await page.locator(`.skinCard[data-skin-id="${id}"]`).click();
+    await expect(page.locator('body')).toHaveAttribute('data-skin', id);
+    await expect(page.locator('#skinToast')).toContainText('Skin equipped:');
+  }
+  await expect(page.locator('#skinEquip')).toHaveText('EQUIPPED');
+  const stored = await page.evaluate(() => ({
+    skin: localStorage.getItem('octo-skin'),
+    leftover: localStorage.getItem('octo-unlocks')
+  }));
+  expect(stored.skin).toBe('octo-boy');
+  expect(stored.leftover).toBeNull();
+  await page.reload();
+  await expect(page.locator('body')).toHaveAttribute('data-skin', 'octo-boy');
 });
 
 test('screen theme, ghost and mirror stay distinct', async ({ page }) => {
@@ -116,32 +114,6 @@ test('screen theme, ghost and mirror stay distinct', async ({ page }) => {
   expect(mirror[1]).toBeLessThan(20);
   expect(mirror[2]).toBeLessThan(20);
 
-});
-
-test('a score past 500 unlocks Color Lime before game over', async ({ page }) => {
-  await boot(page, 0);
-  await page.getByRole('button', { name: 'PLAY GAME' }).click();
-  await expect(page.locator('#ov')).toHaveClass(/hide/);
-  await page.evaluate(() => window.__octo.addScore(500));
-  await expect(page.locator('#ov')).toHaveClass(/hide/);
-  await expect(page.locator('#skinToast')).toContainText('Skin unlocked: Color Lime');
-  await page.getByRole('button', { name: 'Choose skin' }).click();
-  await expect(page.locator('#skinProgress')).toContainText('500');
-  await expect(page.locator('.skinCard[data-skin-id="color-lime"]')).toHaveAttribute('data-locked', 'false');
-  await expect(page.locator('.skinCard[data-skin-id="blackout-sp"]')).toHaveAttribute('data-locked', 'true');
-  await page.reload();
-  await page.getByRole('button', { name: 'Choose skin' }).click();
-  await expect(page.locator('.skinCard[data-skin-id="color-lime"]')).toHaveAttribute('data-locked', 'false');
-  await expect(page.locator('#skinProgress')).toContainText('500');
-});
-
-test('a saved best unlocks skins before the current game', async ({ page }) => {
-  await boot(page, 10000);
-  await page.getByRole('button', { name: 'Choose skin' }).click();
-  await expect(page.locator('#skinProgress')).toContainText('10,000');
-  await expect(page.locator('.skinCard[data-skin-id="color-lime"]')).toHaveAttribute('data-locked', 'false');
-  await expect(page.locator('.skinCard[data-skin-id="blackout-sp"]')).toHaveAttribute('data-locked', 'false');
-  await expect(page.locator('.skinCard[data-skin-id="brick-builder"]')).toHaveAttribute('data-locked', 'true');
 });
 
 test('game over posts the score to the leaderboard', async ({ page }) => {

@@ -20,7 +20,6 @@ export const SKINS = [
     id: 'classic-grey',
     name: 'Classic Grey',
     rarity: 'Starter',
-    unlock: 0,
     blurb: '4-shade green bricks with a centre glyph on each piece',
     wordmark: 'OCTO-TRIS',
     shape: 'classic',
@@ -62,7 +61,6 @@ export const SKINS = [
     id: 'color-lime',
     name: 'Color Lime',
     rarity: 'Common',
-    unlock: 500,
     blurb: 'Bright bricks on a pale lime field',
     wordmark: 'OCTO-TRIS',
     shape: 'lime',
@@ -99,7 +97,6 @@ export const SKINS = [
     id: 'blackout-sp',
     name: 'Blackout SP',
     rarity: 'Rare',
-    unlock: 10000,
     blurb: 'Backlit dark field, neon bricks, faint grid',
     wordmark: 'BLACKOUT',
     shape: 'clamshell',
@@ -136,7 +133,6 @@ export const SKINS = [
     id: 'clear-purple',
     name: 'Clear Purple',
     rarity: 'Legendary',
-    unlock: 50000,
     blurb: 'Glassy bricks over circuit lines',
     wordmark: 'OCTO-TRIS',
     shape: 'glass',
@@ -173,7 +169,6 @@ export const SKINS = [
     id: 'brick-classic',
     name: 'Brick Classic',
     rarity: 'Common',
-    unlock: 1000,
     blurb: 'Mono LCD, patterned bricks, 7-segment score',
     wordmark: 'OCTO BRICK',
     shape: 'brick',
@@ -215,7 +210,6 @@ export const SKINS = [
     id: 'pastel-lilac',
     name: 'Pastel Lilac',
     rarity: 'Uncommon',
-    unlock: 2500,
     blurb: 'Pastel bricks and pixel stars',
     wordmark: 'OCTO-TRIS',
     shape: 'lilac',
@@ -252,7 +246,6 @@ export const SKINS = [
     id: 'brick-builder',
     name: 'Brick Builder',
     rarity: 'Epic',
-    unlock: 25000,
     blurb: 'Toy bricks with studs on a baseplate',
     wordmark: 'OCTO-TRIS',
     shape: 'builder',
@@ -289,7 +282,6 @@ export const SKINS = [
     id: 'arcade-purple',
     name: 'Arcade Purple',
     rarity: 'Uncommon',
-    unlock: 3000,
     blurb: 'CRT scanlines, neon bricks, big score',
     wordmark: 'OCTO-TRIS',
     shape: 'arcade',
@@ -326,7 +318,6 @@ export const SKINS = [
     id: 'pastel-pink',
     name: 'Pastel Pink',
     rarity: 'Uncommon',
-    unlock: 4000,
     blurb: 'Candy bricks and heart particles',
     wordmark: 'OCTO-TRIS',
     shape: 'pink',
@@ -363,7 +354,6 @@ export const SKINS = [
     id: 'octo-boy',
     name: 'OCTO BOY',
     rarity: 'Rare',
-    unlock: 5000,
     blurb: 'Deep-sea field, sucker-dot bricks, ink-outline ghost',
     wordmark: 'OCTO BOY',
     shape: 'octo',
@@ -400,15 +390,6 @@ export const SKINS = [
 
 export function skinById(id) {
   return SKINS.find(s => s.id === id) || SKINS[0];
-}
-
-export function isUnlocked(skin, best) {
-  return Math.max(0, best | 0) >= skin.unlock;
-}
-
-export function nextUnlock(best) {
-  const score = Math.max(0, best | 0);
-  return SKINS.filter(s => s.unlock > score).sort((a, b) => a.unlock - b.unlock)[0] || null;
 }
 
 export function contrast(hex1, hex2) {
